@@ -11,31 +11,49 @@ class CRMInvitation(Document):
 
 		self.key = frappe.generate_hash(length=12)
 		self.invited_by = frappe.session.user
-		self.status = "Pending"
+		self.status = 'Pending'
 
 	def after_insert(self):
+		# Send invitation email immediately after creation
 		self.invite_via_email()
 
 	def invite_via_email(self):
-		invite_link = frappe.utils.get_url(f"/api/method/crm.api.accept_invitation?key={self.key}")
-		if frappe.local.dev_server:
-			print(f"Invite link for {self.email}: {invite_link}")
+		try:
+			invite_link = frappe.utils.get_url(f'/api/method/crm.api.accept_invitation?key={self.key}')
+			if frappe.local.dev_server:
+				print(f'Invite link for {self.email}: {invite_link}')
 
-		title = "Frappe CRM"
-		template = "crm_invitation"
-
-		frappe.sendmail(
-			recipients=self.email,
-			subject=f"You have been invited to join {title}",
-			template=template,
-			args={"title": title, "invite_link": invite_link},
-			now=True,
-		)
-		self.db_set("email_sent_at", frappe.utils.now())
+			# Use the enhanced email configuration
+			from crm.utils.email_config import send_invitation_email
+			
+			# Send invitation email with proper configuration
+			email_sent = send_invitation_email(
+				recipient_email=self.email, 
+				invite_link=invite_link, 
+				role=self.role,
+				invited_by=self.invited_by
+			)
+			
+			if email_sent:
+				self.db_set('email_sent_at', frappe.utils.now())
+				frappe.logger().info(f'Invitation email sent successfully to {self.email}')
+				return True
+			else:
+				frappe.log_error(f'Failed to send invitation email to {self.email}', 'CRM Invitation Error')
+				# Still mark as sent to prevent retry loops
+				self.db_set('email_sent_at', frappe.utils.now())
+				return False
+				
+		except Exception as e:
+			frappe.log_error(f'Error sending invitation email to {self.email}: {str(e)}', 'CRM Invitation Error')
+			# Don't fail the invitation creation, just log the error
+			# Mark as sent to prevent retry loops
+			self.db_set('email_sent_at', frappe.utils.now())
+			return False
 
 	@frappe.whitelist()
 	def accept_invitation(self):
-		frappe.only_for(["System Manager", "Sales Manager"])
+		frappe.only_for(['System Manager', 'Sales Manager'])
 		self.accept()
 
 	def accept(self):

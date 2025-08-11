@@ -1,4 +1,4 @@
-import '../../../frappe/frappe/public/js/lib/posthog.js'
+// PostHog import - will be loaded dynamically if available
 import { createResource } from 'frappe-ui'
 
 declare global {
@@ -19,7 +19,7 @@ interface CaptureOptions {
   }
 }
 
-let posthog: typeof window.posthog = window.posthog
+let posthog: typeof window.posthog = window.posthog || null
 
 // Posthog Settings
 let posthogSettings = createResource({
@@ -42,20 +42,30 @@ let isTelemetryEnabled = () => {
 function initPosthog(ps: PosthogSettings) {
   if (!isTelemetryEnabled()) return
 
-  posthog.init(ps.posthog_project_id, {
-    api_host: ps.posthog_host,
-    person_profiles: 'identified_only',
-    autocapture: false,
-    capture_pageview: true,
-    capture_pageleave: true,
-    enable_heatmaps: false,
-    disable_session_recording: true,
-    advanced_disable_decide: true,
-    loaded: (ph: typeof posthog) => {
-      window.posthog = ph
-      ph.identify(window.location.hostname)
-    },
-  })
+  // Check if PostHog is available
+  if (typeof window.posthog === 'undefined') {
+    console.warn('PostHog not available, telemetry disabled')
+    return
+  }
+
+  try {
+    posthog.init(ps.posthog_project_id, {
+      api_host: ps.posthog_host,
+      person_profiles: 'identified_only',
+      autocapture: false,
+      capture_pageview: true,
+      capture_pageleave: true,
+      enable_heatmaps: false,
+      disable_session_recording: true,
+      advanced_disable_decide: true,
+      loaded: (ph: typeof posthog) => {
+        window.posthog = ph
+        ph.identify(window.location.hostname)
+      },
+    })
+  } catch (error) {
+    console.warn('Failed to initialize PostHog:', error)
+  }
 }
 
 // Posthog Functions
@@ -64,7 +74,9 @@ function capture(
   options: CaptureOptions = { data: { user: '' } },
 ) {
   if (!isTelemetryEnabled()) return
-  window.posthog.capture(`crm_${event}`, options)
+  if (window.posthog) {
+    window.posthog.capture(`crm_${event}`, options)
+  }
 }
 
 function startRecording() {
@@ -76,7 +88,10 @@ function stopRecording() {
 // Posthog Plugin
 function posthogPlugin(app: any) {
   app.config.globalProperties.posthog = posthog
-  if (!window.posthog?.length) posthogSettings.fetch()
+  // Only fetch settings if PostHog is available
+  if (typeof window.posthog !== 'undefined') {
+    posthogSettings.fetch()
+  }
 }
 
 export {

@@ -1,4 +1,170 @@
-<p>You have been invited to join Frappe CRM</p>
-<p>
-	<a class="btn btn-primary" href="{{ invite_link }}">Accept Invitation</a>
-</p>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You have been invited to join Frappe CRM</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .email-container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .content {
+            padding: 30px 20px;
+        }
+        .welcome-text {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #555;
+        }
+        .role-info {
+            background-color: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .role-info strong {
+            color: #333;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 16px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+        }
+        .footer p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        .security-note {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 14px;
+            color: #856404;
+        }
+        .company-info {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            font-size: 14px;
+            color: #666;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .header {
+                padding: 20px 15px;
+            }
+            .content {
+                padding: 20px 15px;
+            }
+            .cta-button {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>🎉 You're Invited!</h1>
+        </div>
+        
+        <div class="content">
+            <div class="welcome-text">
+                <p>Hello!</p>
+                <p>You have been invited to join <strong>Frappe CRM</strong>, a powerful customer relationship management platform that will help you manage your sales pipeline, track leads, and grow your business.</p>
+            </div>
+            
+            <div class="role-info">
+                <p><strong>Your Role:</strong> {{ role }}</p>
+                <p><strong>Invited By:</strong> {{ invited_by }}</p>
+            </div>
+            
+            <p>To get started, please click the button below to accept your invitation and set up your account:</p>
+            
+            <div style="text-align: center;">
+                <a href="{{ invite_link }}" class="cta-button">
+                    Accept Invitation
+                </a>
+            </div>
+            
+            <div class="security-note">
+                <strong>🔒 Security Note:</strong> This invitation link is unique to you and should not be shared with others. If you did not expect this invitation, please contact your administrator.
+            </div>
+            
+            <p>Once you accept the invitation, you'll be able to:</p>
+            <ul>
+                <li>Access your personalized CRM dashboard</li>
+                <li>Manage leads and opportunities</li>
+                <li>Track customer interactions</li>
+                <li>Generate reports and analytics</li>
+                <li>Collaborate with your team</li>
+            </ul>
+            
+            <div class="company-info">
+                <p><strong>{{ company }}</strong></p>
+                {% if company_address %}<p>{{ company_address }}</p>{% endif %}
+                {% if company_phone %}<p>📞 {{ company_phone }}</p>{% endif %}
+                {% if company_email %}<p>📧 {{ company_email }}</p>{% endif %}
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>This invitation was sent from <strong>{{ site_url }}</strong></p>
+            <p>If you have any questions, please contact your system administrator.</p>
+            <p style="margin-top: 15px; font-size: 12px; color: #999;">
+                © {{ company or "Frappe CRM" }}. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

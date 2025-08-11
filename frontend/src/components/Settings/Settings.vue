@@ -55,6 +55,7 @@ import ERPNextSettings from '@/components/Settings/ERPNextSettings.vue'
 import EmailTemplatePage from '@/components/Settings/EmailTemplate/EmailTemplatePage.vue'
 import TelephonySettings from '@/components/Settings/TelephonySettings.vue'
 import EmailConfig from '@/components/Settings/EmailConfig.vue'
+import EmailConfiguration from '@/components/Settings/EmailConfiguration.vue'
 import SidebarLink from '@/components/SidebarLink.vue'
 import { usersStore } from '@/stores/users'
 import {
@@ -107,6 +108,12 @@ const tabs = computed(() => {
           label: __('Email Accounts'),
           icon: Email2Icon,
           component: markRaw(EmailConfig),
+          condition: () => isManager(),
+        },
+        {
+          label: __('Email Configuration'),
+          icon: 'mail',
+          component: markRaw(EmailConfiguration),
           condition: () => isManager(),
         },
         {

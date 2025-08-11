@@ -1,0 +1,6 @@
+{
+  "socketio_port": 9000,
+  "site_name": "crm.localhost",
+  "host_name": "localhost",
+  "port": 8000
+}
