@@ -93,7 +93,17 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { createResource, toast } from 'frappe-ui'
+(base) shivamkumar@192 docker % docker-compose exec frappe python3 /workspace/comprehensive_email_fix.py
+Traceback (most recent call last):
+  File "/workspace/comprehensive_email_fix.py", line 10, in <module>
+    import frappe
+ModuleNotFoundError: No module named 'frappe'
+
+(base) shivamkumar@192 docker % docker-compose exec frappe bash -c "cd frappe-bench && bench --site crm.localhost console"
+Apps in this namespace:
+frappe
+
+In [1]: import { createResource, toast } from 'frappe-ui'
 import CircleAlert from '~icons/lucide/circle-alert'
 import {
   customProviderFields,
